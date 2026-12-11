@@ -1,0 +1,59 @@
+# FOLDER STRUCTURE
+
+Your folder structure should look like this (data gathering phase):
+
+(IMPORTANT: download the `/dataset` folders from the zip file in https://drive.google.com/file/d/165dCoOu_y-YQ7UljqWGvP8zSrAoty64l/view?usp=drive_link)
+(those files aren't in the repo because they are too big)
+
+```text
+spoken_calc/
+├── README.md
+├── .gitignore
+├── context/
+│   ├── L1_ Signals[MDSE_Signal_Processing].md
+│   ├── L2_ z_transform[MDSE_Signal_Processing].md
+│   ├── L3_ frequency_response_and_DFT[MDSE_Signal_Processing].md
+│   └── spoken_calculator_project_initial_spec.md
+└── data/
+    ├── **dataset**/
+    │   ├── **train**/
+    │   │   ├── and/
+    │   │   │   ├── common_voice_en_100020.wav
+    │   │   │   ├── common_voice_en_100022.wav
+    │   │   │   ├── common_voice_en_100023.wav
+    │   │   │   ├── common_voice_en_100026.wav
+    │   │   │   └── ...
+    │   │   ├── zero/
+    │   │   │   ├── common_voice_en_12516789.wav
+    │   │   │   ├── common_voice_en_12516867.wav
+    │   │   │   ├── common_voice_en_17265371.wav
+    │   │   │   ├── common_voice_en_17288345.wav
+    │   │   │   └── ...
+    │   │   └── ... (one folder per word)
+    │   ├── **validation**/
+    │   │   ├── and/
+    │   │   │   ├── common_voice_en_100248.wav
+    │   │   │   ├── common_voice_en_100272.wav
+    │   │   │   ├── common_voice_en_100293.wav
+    │   │   │   ├── common_voice_en_100302.wav
+    │   │   │   └── ...
+    │   │   └── ... (one folder per word)
+    │   └── **test**/
+    │       ├── and/
+    │       │   ├── common_voice_en_100035.wav
+    │       │   ├── common_voice_en_100039.wav
+    │       │   ├── common_voice_en_100171.wav
+    │       │   ├── common_voice_en_100263.wav
+    │       │   └── ...
+    │       └── ... (one folder per word)
+    ├── metadata/
+    │   ├── dataset_info.csv
+    │   └── summary.md
+    └── raw/
+        ├── audio.tar.gz
+        ├── extraction_info.md
+        ├── extraction_script.py
+        └── splits.tar.gz
+```
+
+Each split (**train**, **validation**, **test**) contains one folder per word: `and`, `billion`, `clear`, `divide`, `divided`, `eight`, `eighteen`, `eighty`, `eleven`, `fifteen`, `fifty`, `five`, `forty`, `four`, `fourteen`, `hundred`, `million`, `minus`, `negative`, `nine`, `nineteen`, `ninety`, `one`, `plus`, `point`, `power`, `seven`, `seventeen`, `seventy`, `six`, `sixteen`, `sixty`, `ten`, `the`, `thirteen`, `thirty`, `thousand`, `three`, `times`, `twelve`, `twenty`, `two`, `undo`, and `zero`. Each word folder contains Common Voice `.wav` files.
