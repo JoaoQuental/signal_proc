@@ -4,10 +4,29 @@ from io import BytesIO
 import numpy as np
 from scipy.io import wavfile
 
-from src.audio import decode_wav, segment_audio
+from src.audio import chain_audio_segments, decode_wav, segment_audio
 
 
 class AudioInputTest(unittest.TestCase):
+    def test_chains_clips_with_a_detectable_pause(self):
+        sample_rate = 16000
+        tone = 0.5 * np.sin(
+            2 * np.pi * 440 * np.arange(4000) / sample_rate
+        ).astype(np.float32)
+
+        chained = chain_audio_segments([tone, tone], sample_rate, pause_ms=400)
+        segments = segment_audio(chained, sample_rate=sample_rate)
+
+        self.assertEqual(len(chained), len(tone) * 2 + sample_rate * 400 // 1000)
+        self.assertTrue(np.all(chained[len(tone):len(tone) + 6400] == 0))
+        self.assertEqual(len(segments), 2)
+
+    def test_chaining_requires_valid_audio(self):
+        with self.assertRaisesRegex(ValueError, "at least one"):
+            chain_audio_segments([])
+        with self.assertRaisesRegex(ValueError, "mono audio"):
+            chain_audio_segments([np.zeros((2, 10), dtype=np.float32)])
+
     def test_decodes_stereo_audio_and_resamples_to_target_rate(self):
         source_rate = 44100
         samples = np.zeros((source_rate, 2), dtype=np.int16)

@@ -89,12 +89,13 @@ The notebook saves each model type separately:
 `models/tier1_mfcc_random_forest.joblib`, `models/tier1_mlp.joblib`, or
 `models/tier1_cnn.joblib`. Train each option you want to compare, then choose
 among the available artifacts in the dashboard's **Recognition model** selector.
-The dashboard does not train models at startup. It supports WAV uploads and
-browser microphone recordings, applies silence-based word segmentation, and
-plays back the full recording and each detected word. It also displays input
-and processed signals, spectra, predictions, confidence, the parsed
-expression/result, and inference latency. Segmentation thresholds can be
-adjusted in the interface.
+The dashboard does not train models at startup. In live testing, upload multiple
+WAVs to chain them in upload order, preview the combined audio, then analyze the
+expression; browser microphone recordings are also supported. The interface
+applies silence-based word segmentation and plays back the full recording and
+each detected word. It also displays input and processed signals, spectra,
+predictions, confidence, the parsed expression/result, and inference latency.
+Segmentation thresholds can be adjusted in the interface.
 
 The exported artifact records the selected model and its feature settings, so
 inference uses the matching MFCC or log-Mel representation. Re-run the notebook

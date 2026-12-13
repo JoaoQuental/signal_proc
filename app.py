@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from src.audio import decode_wav, segment_audio
+from src.audio import chain_audio_segments, decode_wav, segment_audio
 from src.calculator import evaluate_tokens, format_expression
 from src.inference import (
     discover_model_artifacts,
@@ -79,8 +79,13 @@ def _show_live_testing(artifact):
 
     source = st.radio("Audio source", ["WAV upload", "Microphone"], horizontal=True)
     audio_file = None
+    audio_files = []
     if source == "WAV upload":
-        audio_file = st.file_uploader("Choose a WAV file", type=["wav"])
+        audio_files = st.file_uploader(
+            "Choose WAV files to chain",
+            type=["wav"],
+            accept_multiple_files=True,
+        )
     else:
         audio_file = st.audio_input("Record a spoken expression", sample_rate=16000)
 
@@ -113,10 +118,42 @@ def _show_live_testing(artifact):
             step=10,
         )
 
-    if st.button("Analyze recording", type="primary", disabled=audio_file is None):
+    chained_signal = None
+    if source == "WAV upload" and audio_files:
+        pause_ms = max(500, min_silence_ms + 100)
+        try:
+            decoded_files = [
+                decode_wav(uploaded_file.getvalue()) for uploaded_file in audio_files
+            ]
+            chained_signal = chain_audio_segments(
+                decoded_files, sample_rate=16000, pause_ms=pause_ms
+            )
+            st.caption(
+                "Chain order: "
+                + " -> ".join(uploaded_file.name for uploaded_file in audio_files)
+            )
+            st.caption(f"Preview of the WAV chain with {pause_ms} ms between files:")
+            st.audio(chained_signal, sample_rate=16000)
+        except (OSError, ValueError, EOFError) as error:
+            st.error(f"Could not prepare the WAV chain: {error}")
+
+    analysis_disabled = (
+        not audio_files or chained_signal is None
+        if source == "WAV upload"
+        else audio_file is None
+    )
+    if st.button(
+        "Analyze recording",
+        type="primary",
+        disabled=analysis_disabled,
+    ):
         started = time.perf_counter()
         try:
-            signal = decode_wav(audio_file.getvalue())
+            signal = (
+                chained_signal
+                if source == "WAV upload"
+                else decode_wav(audio_file.getvalue())
+            )
             segments = segment_audio(
                 signal,
                 threshold_db=threshold_db,

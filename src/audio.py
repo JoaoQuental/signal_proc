@@ -15,6 +15,35 @@ class AudioSegment(NamedTuple):
     samples: np.ndarray
 
 
+def chain_audio_segments(signals, sample_rate=16000, pause_ms=500):
+    """Concatenate mono signals in order, inserting silence between each pair."""
+    if sample_rate <= 0:
+        raise ValueError("sample_rate must be positive")
+    if (
+        not isinstance(pause_ms, (int, np.integer))
+        or isinstance(pause_ms, (bool, np.bool_))
+        or pause_ms < 0
+    ):
+        raise ValueError("pause_ms must be a non-negative integer")
+
+    signals = [np.asarray(signal, dtype=np.float32) for signal in signals]
+    if not signals:
+        raise ValueError("Provide at least one audio signal")
+    if any(
+        signal.ndim != 1 or signal.size == 0 or not np.isfinite(signal).all()
+        for signal in signals
+    ):
+        raise ValueError("Expected non-empty finite mono audio signals")
+
+    pause = np.zeros(round(sample_rate * pause_ms / 1000), dtype=np.float32)
+    parts = []
+    for index, signal in enumerate(signals):
+        if index:
+            parts.append(pause)
+        parts.append(signal)
+    return np.concatenate(parts)
+
+
 def decode_wav(audio_bytes, target_sample_rate=16000):
     """Decode WAV bytes to finite, mono float32 audio at ``target_sample_rate``."""
     if target_sample_rate <= 0:
