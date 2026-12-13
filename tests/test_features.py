@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from src.features import mfcc_summary
+from src.features import log_mel_spectrogram, mfcc_summary
 
 
 class MFCCTest(unittest.TestCase):
@@ -44,6 +44,13 @@ class MFCCTest(unittest.TestCase):
     def test_rejects_non_mono_input(self):
         with self.assertRaises(ValueError):
             mfcc_summary(np.zeros((2, 16000), dtype=np.float32))
+
+    def test_log_mel_spectrogram_has_mel_by_frame_shape(self):
+        features = log_mel_spectrogram(np.zeros(16000, dtype=np.float32))
+
+        self.assertEqual(features.shape, (40, 101))
+        self.assertEqual(features.dtype, np.float32)
+        self.assertTrue(np.isfinite(features).all())
 
 
 if __name__ == "__main__":

@@ -32,6 +32,57 @@ def _mel_filterbank(sample_rate, n_fft, n_mels):
     return filters.astype(np.float32)
 
 
+def _log_mel_energies(
+    signal,
+    sample_rate,
+    n_mels,
+    frame_length,
+    hop_length,
+    n_fft,
+    eps,
+):
+    left_pad = frame_length // 2
+    right_pad = frame_length - left_pad
+    padded = np.pad(signal, (left_pad, right_pad))
+    frames = np.lib.stride_tricks.sliding_window_view(
+        padded, frame_length
+    )[::hop_length]
+    window = get_window("hann", frame_length, fftbins=True).astype(np.float32)
+    power = np.abs(np.fft.rfft(frames * window, n=n_fft, axis=1)) ** 2
+    mel_energies = power @ _mel_filterbank(sample_rate, n_fft, n_mels).T
+    return np.log(np.maximum(mel_energies, eps))
+
+
+def log_mel_spectrogram(
+    signal,
+    sample_rate=16000,
+    n_mels=40,
+    frame_length=400,
+    hop_length=160,
+    n_fft=512,
+    eps=1e-10,
+):
+    """Return a standardized log-Mel spectrogram as ``(n_mels, frames)``."""
+    signal = np.asarray(signal, dtype=np.float32)
+    if signal.ndim != 1:
+        raise ValueError(f"Expected mono audio, got shape {signal.shape}")
+    if signal.size == 0 or not np.isfinite(signal).all():
+        raise ValueError("Expected a non-empty finite audio signal")
+    if sample_rate <= 0 or n_mels <= 0:
+        raise ValueError("sample_rate and n_mels must be positive")
+    if frame_length <= 0 or hop_length <= 0 or n_fft < frame_length:
+        raise ValueError("Require positive frame/hop lengths and n_fft >= frame_length")
+    if eps <= 0:
+        raise ValueError("eps must be positive")
+
+    spectrogram = _log_mel_energies(
+        signal, sample_rate, n_mels, frame_length, hop_length, n_fft, eps
+    ).T
+    spectrogram -= spectrogram.mean()
+    spectrogram /= max(float(spectrogram.std()), eps)
+    return spectrogram.astype(np.float32, copy=False)
+
+
 def mfcc_summary(
     signal,
     sample_rate=16000,
@@ -60,14 +111,9 @@ def mfcc_summary(
     ):
         raise ValueError("temporal_bins must be a non-negative integer")
 
-    left_pad = frame_length // 2
-    right_pad = frame_length - left_pad
-    padded = np.pad(signal, (left_pad, right_pad))
-    frames = np.lib.stride_tricks.sliding_window_view(padded, frame_length)[::hop_length]
-    window = get_window("hann", frame_length, fftbins=True).astype(np.float32)
-    power = np.abs(np.fft.rfft(frames * window, n=n_fft, axis=1)) ** 2
-    mel_energies = power @ _mel_filterbank(sample_rate, n_fft, n_mels).T
-    log_mel_energies = np.log(np.maximum(mel_energies, eps))
+    log_mel_energies = _log_mel_energies(
+        signal, sample_rate, n_mels, frame_length, hop_length, n_fft, eps
+    )
     coefficients = dct(log_mel_energies, type=2, axis=1, norm="ortho")[:, :n_mfcc]
 
     summary = np.concatenate((coefficients.mean(axis=0), coefficients.std(axis=0)))

@@ -66,12 +66,13 @@ Reusable helpers live in `src/`: `dataset.py` loads and selects audio clips,
 and `preprocessing.py` prepares them for analysis and training.
 `spoken_calc.ipynb` is the EDA notebook and uses up to 100 training clips per
 Tier 1 word. `spoken_calc_training.ipynb` prepares capped training and
-validation data, extracts global and four-bin temporal MFCC features, trains a
-class-balanced RandomForest, and maps recognized word sequences to calculator
-results. Its
-`MAX_CLIPS_PER_WORD` setting defaults to 500. The test split is kept separate
-for final evaluation. Run either notebook from the repository root so it can
-import `src`.
+validation data, then lets you select `random_forest`, `mlp`, or `cnn` with its
+`MODEL_TYPE` setting. Random Forest and MLP use global and four-bin temporal
+MFCC features; the CNN uses log-Mel spectrograms and requires PyTorch. Its
+`MAX_CLIPS_PER_WORD` setting defaults to 500. Change `MODEL_TYPE` and rerun the
+training notebook from the top to compare options. The test split is kept
+separate for final evaluation. Run either notebook from the repository root so
+it can import `src`.
 
 ## Live testing dashboard
 
@@ -84,17 +85,21 @@ python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
-The notebook exports the classifier to
-`models/tier1_mfcc_random_forest.joblib`; the dashboard does not train a model
-at startup. It supports WAV uploads and browser microphone recordings, applies
-silence-based word segmentation, and plays back the full recording and each
-detected word. It also displays input and processed signals, spectra,
-predictions, confidence, the parsed expression/result, and inference latency.
-Segmentation thresholds can be adjusted in the interface.
+The notebook saves each model type separately:
+`models/tier1_mfcc_random_forest.joblib`, `models/tier1_mlp.joblib`, or
+`models/tier1_cnn.joblib`. Train each option you want to compare, then choose
+among the available artifacts in the dashboard's **Recognition model** selector.
+The dashboard does not train models at startup. It supports WAV uploads and
+browser microphone recordings, applies silence-based word segmentation, and
+plays back the full recording and each detected word. It also displays input
+and processed signals, spectra, predictions, confidence, the parsed
+expression/result, and inference latency. Segmentation thresholds can be
+adjusted in the interface.
 
-The training notebook exports a model configured for the temporal MFCC features.
-Re-run it through the export step to replace a previously trained model; older
-26-feature artifacts remain loadable but do not use the temporal features.
+The exported artifact records the selected model and its feature settings, so
+inference uses the matching MFCC or log-Mel representation. Re-run the notebook
+through the export step to replace the dashboard model; older MFCC artifacts
+remain loadable.
 
 The labeled evaluation view uses the validation split by default and reports
 accuracy, macro-F1, per-word recall, support, and a confusion matrix. Keep the

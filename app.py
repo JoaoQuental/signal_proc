@@ -11,7 +11,7 @@ import streamlit as st
 from src.audio import decode_wav, segment_audio
 from src.calculator import evaluate_tokens, format_expression
 from src.inference import (
-    DEFAULT_MODEL_PATH,
+    discover_model_artifacts,
     evaluate_labeled_split,
     load_model_artifact,
     predict_segments,
@@ -58,6 +58,16 @@ def _plot_spectrum(signal, sample_rate, title):
     figure.tight_layout()
     st.pyplot(figure, clear_figure=True)
     plt.close(figure)
+
+
+def _model_label(path):
+    labels = {
+        "tier1_mfcc_random_forest": "Random Forest (MFCC)",
+        "tier1_mlp": "MLP (MFCC)",
+        "tier1_cnn": "CNN (log-Mel)",
+    }
+    stem = Path(path).stem
+    return labels.get(stem, stem.removeprefix("tier1_").replace("_", " ").title())
 
 
 def _show_live_testing(artifact):
@@ -279,9 +289,30 @@ st.write(
     "classifier using the project's labeled dataset."
 )
 
-model_path = ROOT / DEFAULT_MODEL_PATH
+model_paths = discover_model_artifacts(ROOT / "models")
+if not model_paths:
+    st.error(
+        f"No model artifacts found in {ROOT / 'models'}. "
+        "Run the training notebook's model-export cell first."
+    )
+    st.stop()
+
+selected_model_path = Path(
+    st.sidebar.selectbox(
+        "Recognition model",
+        [str(path) for path in model_paths],
+        format_func=_model_label,
+    )
+)
+selected_model_key = str(selected_model_path)
+if st.session_state.get("_active_model_path") != selected_model_key:
+    st.session_state["_active_model_path"] = selected_model_key
+    st.session_state.pop("live_analysis", None)
+    st.session_state.pop("evaluation", None)
+    st.session_state.pop("evaluation_split", None)
+
 try:
-    model_artifact = load_model_artifact(model_path)
+    model_artifact = load_model_artifact(selected_model_path)
 except (FileNotFoundError, OSError, ValueError) as error:
     st.error(str(error))
     st.stop()

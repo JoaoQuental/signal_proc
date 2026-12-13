@@ -8,6 +8,7 @@ from scipy.io import wavfile
 
 from src.audio import AudioSegment
 from src.inference import (
+    discover_model_artifacts,
     evaluate_labeled_split,
     load_model_artifact,
     predict_segments,
@@ -25,6 +26,20 @@ class _ConstantClassifier:
 
 
 class ModelInferenceTest(unittest.TestCase):
+    def test_discovers_model_artifacts_in_stable_order(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "tier1_cnn.joblib").touch()
+            (root / "tier1_mlp.joblib").touch()
+            (root / "other_model.joblib").touch()
+
+            paths = discover_model_artifacts(root)
+
+        self.assertEqual(
+            [path.name for path in paths],
+            ["tier1_cnn.joblib", "tier1_mlp.joblib"],
+        )
+
     def test_missing_model_has_actionable_error(self):
         with tempfile.TemporaryDirectory() as directory:
             missing_path = Path(directory) / "missing.joblib"
@@ -70,6 +85,28 @@ class ModelInferenceTest(unittest.TestCase):
         self.assertEqual(result["processed"].shape, (16000,))
         self.assertEqual(result["features"].shape, (130,))
         self.assertEqual(result["start_sample"], 100)
+
+    def test_predicts_log_mel_model_segment(self):
+        artifact = {
+            "model": _ConstantClassifier(),
+            "labels": ["one", "two"],
+            "feature_type": "log_mel",
+            "mfcc": {"n_mfcc": 13},
+            "log_mel": {
+                "n_mels": 40,
+                "frame_length": 400,
+                "hop_length": 160,
+                "n_fft": 512,
+            },
+        }
+        signal = np.sin(
+            2 * np.pi * 440 * np.arange(16000) / 16000
+        ).astype(np.float32)
+
+        result = predict_segments([signal], artifact)[0]
+
+        self.assertEqual(result["word"], "one")
+        self.assertEqual(result["features"].shape, (40, 101))
 
     def test_legacy_model_artifact_uses_global_mfcc_features(self):
         artifact = {
