@@ -33,3 +33,18 @@ def preprocess_clip(signal, target_length, sample_rate=16000, eps=1e-8):
     rms = np.sqrt(np.mean(fixed ** 2, dtype=np.float32))
     fixed /= rms + eps
     return fixed.astype(np.float32)
+
+
+def preprocess_samples(samples, target_length, sample_rate=16000):
+    """Preprocess every clip in a keyword-to-clips mapping."""
+    return {
+        word: tuple(
+            clip._replace(
+                signal=preprocess_clip(
+                    clip.signal, target_length=target_length, sample_rate=sample_rate
+                )
+            )
+            for clip in clips
+        )
+        for word, clips in samples.items()
+    }

@@ -62,7 +62,12 @@ spoken_calc/
 
 Each split (**train**, **validation**, **test**) contains one folder per word: `and`, `billion`, `clear`, `divide`, `divided`, `eight`, `eighteen`, `eighty`, `eleven`, `fifteen`, `fifty`, `five`, `forty`, `four`, `fourteen`, `hundred`, `million`, `minus`, `negative`, `nine`, `nineteen`, `ninety`, `one`, `plus`, `point`, `power`, `seven`, `seventeen`, `seventy`, `six`, `sixteen`, `sixty`, `ten`, `the`, `thirteen`, `thirty`, `thousand`, `three`, `times`, `twelve`, `twenty`, `two`, `undo`, and `zero`. Each word folder contains Common Voice `.wav` files.
 
-Reusable notebook helpers live in `src/`: `dataset.py` loads and selects audio
-clips, and `preprocessing.py` prepares clips for analysis. Dataset paths,
-sample rate, and keyword configuration remain in `spoken_calc.ipynb`; run the
-notebook from the repository root so it can import `src`.
+Reusable helpers live in `src/`: `dataset.py` loads and selects audio clips,
+and `preprocessing.py` prepares them for analysis and training.
+`spoken_calc.ipynb` is the EDA notebook and uses up to 100 training clips per
+Tier 1 word. `spoken_calc_training.ipynb` prepares capped training and
+validation data, extracts MFCC features, trains a class-balanced RandomForest,
+and maps recognized word sequences to calculator results. Its
+`MAX_CLIPS_PER_WORD` setting defaults to 500. The test split is kept separate
+for final evaluation. Run either notebook from the repository root so it can
+import `src`.
