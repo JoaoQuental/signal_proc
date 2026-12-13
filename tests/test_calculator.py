@@ -1,9 +1,20 @@
 import unittest
 
-from src.calculator import evaluate_tokens
+from src.calculator import evaluate_tokens, format_expression
 
 
 class CalculatorParserTest(unittest.TestCase):
+    def test_formats_recognized_words_as_mathematical_expression(self):
+        self.assertEqual(
+            format_expression(
+                ["negative", "one", "point", "five", "times", "two", "plus", "three"]
+            ),
+            "−1.5 × 2 + 3",
+        )
+
+    def test_formats_contiguous_digit_words_as_a_number(self):
+        self.assertEqual(format_expression("one two divide four"), "12 ÷ 4")
+
     def test_operator_precedence(self):
         self.assertEqual(evaluate_tokens(["seven", "plus", "three", "times", "two"]), 13)
 

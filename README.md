@@ -66,8 +66,9 @@ Reusable helpers live in `src/`: `dataset.py` loads and selects audio clips,
 and `preprocessing.py` prepares them for analysis and training.
 `spoken_calc.ipynb` is the EDA notebook and uses up to 100 training clips per
 Tier 1 word. `spoken_calc_training.ipynb` prepares capped training and
-validation data, extracts MFCC features, trains a class-balanced RandomForest,
-and maps recognized word sequences to calculator results. Its
+validation data, extracts global and four-bin temporal MFCC features, trains a
+class-balanced RandomForest, and maps recognized word sequences to calculator
+results. Its
 `MAX_CLIPS_PER_WORD` setting defaults to 500. The test split is kept separate
 for final evaluation. Run either notebook from the repository root so it can
 import `src`.
@@ -90,6 +91,10 @@ silence-based word segmentation, and plays back the full recording and each
 detected word. It also displays input and processed signals, spectra,
 predictions, confidence, the parsed expression/result, and inference latency.
 Segmentation thresholds can be adjusted in the interface.
+
+The training notebook exports a model configured for the temporal MFCC features.
+Re-run it through the export step to replace a previously trained model; older
+26-feature artifacts remain loadable but do not use the temporal features.
 
 The labeled evaluation view uses the validation split by default and reports
 accuracy, macro-F1, per-word recall, support, and a confusion matrix. Keep the

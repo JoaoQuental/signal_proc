@@ -9,7 +9,7 @@ import pandas as pd
 import streamlit as st
 
 from src.audio import decode_wav, segment_audio
-from src.calculator import evaluate_tokens
+from src.calculator import evaluate_tokens, format_expression
 from src.inference import (
     DEFAULT_MODEL_PATH,
     evaluate_labeled_split,
@@ -142,14 +142,15 @@ def _show_live_testing(artifact):
     predictions = analysis["predictions"]
     words = [prediction["word"] for prediction in predictions]
     calculation = analysis["calculation"]
-    columns = st.columns(4)
+    columns = st.columns(3)
     columns[0].metric("Detected words", len(predictions))
-    columns[1].metric("Expression", " ".join(words))
-    columns[2].metric(
+    columns[1].metric(
         "Result",
         f"{calculation['result']:g}" if calculation["result"] is not None else "Unavailable",
     )
-    columns[3].metric("Pipeline latency", f"{analysis['elapsed_ms']:.1f} ms")
+    columns[2].metric("Pipeline latency", f"{analysis['elapsed_ms']:.1f} ms")
+    st.metric("Expression", " ".join(words))
+    st.metric("Mathematical expression", format_expression(words))
     if calculation["error"]:
         st.warning(f"Could not evaluate expression: {calculation['error']}")
 

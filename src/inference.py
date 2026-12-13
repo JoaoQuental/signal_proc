@@ -42,7 +42,14 @@ def load_model_artifact(path=DEFAULT_MODEL_PATH):
         raise ValueError("The model artifact must contain unique class labels")
     if not isinstance(mfcc_settings, dict):
         raise ValueError("The model artifact MFCC settings must be a mapping")
-    if set(mfcc_settings) - {"n_mfcc", "n_mels", "frame_length", "hop_length", "n_fft"}:
+    if set(mfcc_settings) - {
+        "n_mfcc",
+        "n_mels",
+        "frame_length",
+        "hop_length",
+        "n_fft",
+        "temporal_bins",
+    }:
         raise ValueError("The model artifact contains unsupported MFCC settings")
     return artifact
 

@@ -23,6 +23,24 @@ class MFCCTest(unittest.TestCase):
         self.assertEqual(features.shape, (26,))
         self.assertTrue(np.isfinite(features).all())
 
+    def test_temporal_features_capture_frame_order(self):
+        sample_rate = 16000
+        time = np.arange(sample_rate // 2) / sample_rate
+        low_tone = np.sin(2 * np.pi * 220 * time)
+        high_tone = np.sin(2 * np.pi * 2200 * time)
+        signal = np.concatenate((low_tone, high_tone)).astype(np.float32)
+
+        forward = mfcc_summary(signal, temporal_bins=4)
+        reverse = mfcc_summary(signal[::-1], temporal_bins=4)
+
+        self.assertEqual(forward.shape, (130,))
+        self.assertTrue(np.isfinite(forward).all())
+        self.assertFalse(np.allclose(forward[26:], reverse[26:]))
+
+    def test_temporal_bins_must_be_non_negative_integer(self):
+        with self.assertRaisesRegex(ValueError, "non-negative integer"):
+            mfcc_summary(np.zeros(16000, dtype=np.float32), temporal_bins=-1)
+
     def test_rejects_non_mono_input(self):
         with self.assertRaises(ValueError):
             mfcc_summary(np.zeros((2, 16000), dtype=np.float32))

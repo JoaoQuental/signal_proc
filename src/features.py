@@ -41,8 +41,9 @@ def mfcc_summary(
     hop_length=160,
     n_fft=512,
     eps=1e-10,
+    temporal_bins=0,
 ):
-    """Return MFCC mean and standard deviation as one fixed-size feature vector."""
+    """Return global and optional temporal MFCC summary features."""
     signal = np.asarray(signal, dtype=np.float32)
     if signal.ndim != 1:
         raise ValueError(f"Expected mono audio, got shape {signal.shape}")
@@ -52,6 +53,12 @@ def mfcc_summary(
         raise ValueError("sample_rate and n_mfcc must be positive; n_mels >= n_mfcc")
     if frame_length <= 0 or hop_length <= 0 or n_fft < frame_length:
         raise ValueError("Require positive frame/hop lengths and n_fft >= frame_length")
+    if (
+        not isinstance(temporal_bins, (int, np.integer))
+        or isinstance(temporal_bins, (bool, np.bool_))
+        or temporal_bins < 0
+    ):
+        raise ValueError("temporal_bins must be a non-negative integer")
 
     left_pad = frame_length // 2
     right_pad = frame_length - left_pad
@@ -63,7 +70,16 @@ def mfcc_summary(
     log_mel_energies = np.log(np.maximum(mel_energies, eps))
     coefficients = dct(log_mel_energies, type=2, axis=1, norm="ortho")[:, :n_mfcc]
 
-    summary = np.concatenate(
-        (coefficients.mean(axis=0), coefficients.std(axis=0))
-    )
+    summary = np.concatenate((coefficients.mean(axis=0), coefficients.std(axis=0)))
+    if temporal_bins:
+        if temporal_bins > len(coefficients):
+            raise ValueError("temporal_bins cannot exceed the number of MFCC frames")
+        temporal_summary = np.concatenate(
+            [
+                values
+                for block in np.array_split(coefficients, temporal_bins)
+                for values in (block.mean(axis=0), block.std(axis=0))
+            ]
+        )
+        summary = np.concatenate((summary, temporal_summary))
     return summary.astype(np.float32, copy=False)

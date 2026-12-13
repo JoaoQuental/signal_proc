@@ -55,6 +55,7 @@ class ModelInferenceTest(unittest.TestCase):
                 "frame_length": 400,
                 "hop_length": 160,
                 "n_fft": 512,
+                "temporal_bins": 4,
             },
         }
         signal = np.sin(
@@ -67,7 +68,22 @@ class ModelInferenceTest(unittest.TestCase):
         self.assertEqual(result["word"], "one")
         self.assertAlmostEqual(result["confidence"], 0.8)
         self.assertEqual(result["processed"].shape, (16000,))
+        self.assertEqual(result["features"].shape, (130,))
         self.assertEqual(result["start_sample"], 100)
+
+    def test_legacy_model_artifact_uses_global_mfcc_features(self):
+        artifact = {
+            "model": _ConstantClassifier(),
+            "labels": ["one", "two"],
+            "mfcc": {"n_mfcc": 13},
+        }
+        signal = np.sin(
+            2 * np.pi * 440 * np.arange(16000) / 16000
+        ).astype(np.float32)
+
+        result = predict_segments([signal], artifact)[0]
+
+        self.assertEqual(result["features"].shape, (26,))
 
     def test_evaluates_labeled_validation_split(self):
         artifact = {

@@ -15,6 +15,13 @@ _DIGITS = {
     "eight": "8",
     "nine": "9",
 }
+_OPERATORS = {
+    "plus": "+",
+    "minus": "−",
+    "times": "×",
+    "divide": "÷",
+    "power": "^",
+}
 
 
 class _TokenParser:
@@ -126,3 +133,45 @@ def evaluate_tokens(tokens):
     if any(not token for token in normalized):
         raise ValueError("Expression tokens cannot be empty")
     return _TokenParser(normalized).parse()
+
+
+def format_expression(tokens):
+    """Format recognized calculator words as a readable mathematical expression."""
+    if isinstance(tokens, str):
+        tokens = tokens.split()
+    normalized = [str(token).strip().lower() for token in tokens]
+    parts = []
+    number = ""
+    pending_negative = False
+
+    for token in normalized:
+        if token in _DIGITS or token == "point":
+            if not number and pending_negative:
+                number = "−"
+                pending_negative = False
+            if token == "point":
+                if not number:
+                    number = "0"
+                number += "."
+            else:
+                number += _DIGITS[token]
+            continue
+
+        if number:
+            parts.append(number)
+            number = ""
+        if token == "negative":
+            if pending_negative:
+                parts.append("−")
+            pending_negative = True
+        else:
+            if pending_negative:
+                parts.append("−")
+                pending_negative = False
+            parts.append(_OPERATORS.get(token, token))
+
+    if number:
+        parts.append(number)
+    if pending_negative:
+        parts.append("−")
+    return " ".join(parts)
