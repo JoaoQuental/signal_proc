@@ -71,3 +71,34 @@ and maps recognized word sequences to calculator results. Its
 `MAX_CLIPS_PER_WORD` setting defaults to 500. The test split is kept separate
 for final evaluation. Run either notebook from the repository root so it can
 import `src`.
+
+## Live testing dashboard
+
+Install the project dependencies, run the cells in `spoken_calc_training.ipynb`
+through the model-export step, then start the local dashboard from the repository
+root:
+
+```powershell
+python -m pip install -r requirements.txt
+streamlit run app.py
+```
+
+The notebook exports the classifier to
+`models/tier1_mfcc_random_forest.joblib`; the dashboard does not train a model
+at startup. It supports WAV uploads and browser microphone recordings, applies
+silence-based word segmentation, and plays back the full recording and each
+detected word. It also displays input and processed signals, spectra,
+predictions, confidence, the parsed expression/result, and inference latency.
+Segmentation thresholds can be adjusted in the interface.
+
+The labeled evaluation view uses the validation split by default and reports
+accuracy, macro-F1, per-word recall, support, and a confusion matrix. Keep the
+test split for final evaluation. The evaluation view expects the extracted data
+under `data/dataset` and metadata at `data/metadata/dataset_info.csv`; both paths
+can be changed in the interface.
+
+Run the unit tests from the repository root with:
+
+```powershell
+python -m unittest discover -s tests -v
+```
