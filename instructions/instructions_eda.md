@@ -52,8 +52,6 @@ Add an interactive cell with `ipywidgets`:
 - A button "Play random clip". When pressed, it picks a random clip of the selected word from `train_samples[word]` and displays `IPython.display.Audio(clip.signal, rate=SAMPLE_RATE)`.
 - Also print the clip's `rel_path`, `speaker_id`, `gender` and `duration_s` below the player, so that a bad clip can be traced back to its file.
 
-If `ipywidgets` is not installed, tell me instead of installing silently - dont do this tehn leave a spaceholder with a small comment
-
 ## Rules
 - Keep every cell short and readable, with clear variable names and a one-line comment only where needed.
 - No test code, no extra helper frameworks, no saved outputs that are not needed.

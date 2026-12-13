@@ -1,0 +1,11 @@
+# Third-party dependencies for spoken_calc (standard library modules omitted).
+# The notebook and the EDA instructions use NumPy, pandas, SciPy, Matplotlib,
+# IPython and ipywidgets.
+
+numpy>=2.3
+pandas>=2.3
+scipy>=1.16
+matplotlib>=3.10
+ipython>=9.0
+ipywidgets>=8.1
+ipykernel>=6.29
