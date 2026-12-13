@@ -9,6 +9,10 @@ Your folder structure should look like this (data gathering phase):
 spoken_calc/
 ├── README.md
 ├── .gitignore
+├── src/
+│   ├── __init__.py
+│   ├── dataset.py
+│   └── preprocessing.py
 ├── context/
 │   ├── L1_ Signals[MDSE_Signal_Processing].md
 │   ├── L2_ z_transform[MDSE_Signal_Processing].md
@@ -57,3 +61,8 @@ spoken_calc/
 ```
 
 Each split (**train**, **validation**, **test**) contains one folder per word: `and`, `billion`, `clear`, `divide`, `divided`, `eight`, `eighteen`, `eighty`, `eleven`, `fifteen`, `fifty`, `five`, `forty`, `four`, `fourteen`, `hundred`, `million`, `minus`, `negative`, `nine`, `nineteen`, `ninety`, `one`, `plus`, `point`, `power`, `seven`, `seventeen`, `seventy`, `six`, `sixteen`, `sixty`, `ten`, `the`, `thirteen`, `thirty`, `thousand`, `three`, `times`, `twelve`, `twenty`, `two`, `undo`, and `zero`. Each word folder contains Common Voice `.wav` files.
+
+Reusable notebook helpers live in `src/`: `dataset.py` loads and selects audio
+clips, and `preprocessing.py` prepares clips for analysis. Dataset paths,
+sample rate, and keyword configuration remain in `spoken_calc.ipynb`; run the
+notebook from the repository root so it can import `src`.
