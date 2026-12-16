@@ -4,7 +4,7 @@ import numpy as np
 
 
 class SpectrogramCNNClassifier:
-    """Small PyTorch CNN classifier for standardized log-Mel spectrograms."""
+    """Small PyTorch CNN classifier for 2D spectrogram-like representations."""
 
     def __init__(
         self,
@@ -54,11 +54,25 @@ class SpectrogramCNNClassifier:
 
     @staticmethod
     def _validate_features(features):
-        features = np.asarray(features, dtype=np.float32)
-        if features.ndim != 3 or not features.shape[1] or not features.shape[2]:
-            raise ValueError("Expected log-Mel features shaped (samples, mels, frames)")
-        if not len(features) or not np.isfinite(features).all():
-            raise ValueError("Expected non-empty finite log-Mel features")
+        try:
+            raw_features = np.asarray(features)
+            if np.iscomplexobj(raw_features):
+                raise ValueError("Expected real-valued CNN features")
+            features = np.asarray(raw_features, dtype=np.float32)
+        except (TypeError, ValueError) as error:
+            raise ValueError("Expected numeric CNN features") from error
+        if (
+            features.ndim != 3
+            or not len(features)
+            or features.shape[1] < 2
+            or features.shape[2] < 2
+        ):
+            raise ValueError(
+                "Expected CNN features shaped (samples, rows, columns), "
+                "with at least two rows and columns"
+            )
+        if not np.isfinite(features).all():
+            raise ValueError("Expected finite CNN features")
         return features
 
     def fit(self, features, labels):
@@ -66,7 +80,7 @@ class SpectrogramCNNClassifier:
         features = self._validate_features(features)
         labels = np.asarray(labels)
         if labels.ndim != 1 or len(labels) != len(features):
-            raise ValueError("Expected one label for each log-Mel feature")
+            raise ValueError("Expected one label for each CNN feature")
         if self.epochs <= 0 or self.batch_size <= 0 or self.learning_rate <= 0:
             raise ValueError("epochs, batch_size, and learning_rate must be positive")
 
@@ -114,7 +128,7 @@ class SpectrogramCNNClassifier:
         features = self._validate_features(features)
         if features.shape[1:] != self.n_features_in_:
             raise ValueError(
-                f"Expected log-Mel feature shape {self.n_features_in_}, "
+                f"Expected CNN feature shape {self.n_features_in_}, "
                 f"got {features.shape[1:]}"
             )
 
