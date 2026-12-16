@@ -87,6 +87,11 @@ def _show_live_testing(artifact):
             accept_multiple_files=True,
         )
     else:
+        st.markdown("**Available words**")
+        st.write(", ".join(artifact["labels"]))
+        st.info(
+            'You can form multiple digit numbers by saying its digits (or "point") sequentially'
+        )
         audio_file = st.audio_input("Record a spoken expression", sample_rate=16000)
 
     with st.expander("Segmentation settings", expanded=False):
@@ -94,7 +99,7 @@ def _show_live_testing(artifact):
             "Voice threshold relative to loudest frame (dB)",
             min_value=-60,
             max_value=-10,
-            value=-35,
+            value=-40,
         )
         min_silence_ms = st.slider(
             "Minimum pause between words (ms)",
@@ -107,14 +112,14 @@ def _show_live_testing(artifact):
             "Minimum word duration (ms)",
             min_value=50,
             max_value=500,
-            value=120,
+            value=200,
             step=10,
         )
         padding_ms = st.slider(
             "Padding around detected words (ms)",
             min_value=0,
             max_value=250,
-            value=60,
+            value=150,
             step=10,
         )
 

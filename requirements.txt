@@ -12,3 +12,4 @@ ipython>=9.0
 ipywidgets>=8.1
 ipykernel>=6.29
 streamlit>=1.39
+papermill>=2.6

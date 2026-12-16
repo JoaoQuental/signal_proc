@@ -4,28 +4,20 @@ create a script that generates clips from the existing clips in the /dataset/tra
 divide, minus, negative, plus (and place them in teh already created folders in /extra/train/ )
 
 also for each generated clip complete the metadata file  in /extra/dataset_info[extra].csv with teh columns:
-file (the generated file name),keyword (the word),speaker_id (the same speaker as the orginal word),gender(the same as the original word),is_valid(always valid),split(the same as the original word - will only be train),tier(the same as the original word),duration_s (the same as the original word),rel_path (the path to th e clip)
+file (the generated file name),keyword (the word),speaker_id (the same speaker as the orginal word),gender(the same as the original word),is_valid(always valid),split(the same as the original word - will only be train),tier(the same as the original word),duration_s (compute),rel_path (the path to th e clip)
 
 to complete the metadata file you will need to read the original metadata file in data/metadata/dataset_info.csv and extract the information for each generated clip based on the original clip it was generated from.
 
 the script will generate clips by applying the following transformations to the original clips:
 1. Change the speed of the audio clip by a random factor in [0.75, 0.9] in speed factor and another time by a random factor in [1.1, 1.25] in speed factor (so each original clip will generate two new clips with different speed changes)
-[check]
+
 2. Change the pitch of the audio clip by a random factor in [1, 2] of semitones and another time by a random factor in [-2, -1] in semitones (so each original clip will generate two new clips with different pitch changes)
-[check]
+
 3. then do step 1. and to each of the clips apply step 2. (so each original clip will generate a total of 8 new clips: 2 from pitch changes, 2 from speed changes, and 4  from pitch + speed changes)
 
-in each [check] that happens after each type of transformation it is to check if the total clips for each word has reached the needed amount, and stop there if it has, otherwise continue to the next transformation.
-each word needs the follwing amount of clips generated:
-negative - needs 141 more clips (to reach 500)
-plus - needs 377 more clips (to reach 500)
-minus - needs 476 more clips (to reach 500)
-divide - needs 420 more clips (to reach 500)
-
-
-
-(no worries if the total clips for each word exceeds 500, just make sure to generate at least the required amount of clips for each word)
-(also no worries if after all the transformation the total clips does not reach 500, we wil just use the clips that were generated and not worry about it)
+Generate all eight variants for every available original training clip. Existing
+output files are skipped so rerunning the script fills in missing variants
+without duplicating completed ones.
 """
 
 import argparse
@@ -51,13 +43,6 @@ DEFAULT_OUT_DIR = SCRIPT_DIR / "train"
 DEFAULT_OUT_METADATA = SCRIPT_DIR / "dataset_info[extra].csv"
 
 WORDS = ["divide", "minus", "negative", "plus"]
-# How many NEW clips are still needed for each word (to reach 500 total).
-NEEDED = {
-    "negative": 141,
-    "plus": 377,
-    "minus": 476,
-    "divide": 420,
-}
 
 META_COLUMNS = [
     "file",
@@ -312,7 +297,7 @@ def generate_clips(
     print(f"[start] metadata={metadata_path}")
     print(f"[start] output_dir={out_dir}")
     print(f"[start] output_metadata={out_metadata}")
-    print(f"[start] targets (new clips needed)={NEEDED}", flush=True)
+    print("[start] generating all available speed and pitch variants", flush=True)
 
     originals_by_word = load_original_metadata(Path(metadata_path), train_dir)
     existing_rows = load_existing_extra_metadata(out_metadata)
@@ -334,18 +319,10 @@ def generate_clips(
 
             originals = originals_by_word.get(word, [])
             already = existing_count[word]
-            need = max(0, NEEDED[word] - already)
             generated_word = 0
-            if need == 0:
-                print(
-                    f"[{word}] already has {already} extra clips "
-                    f"(needed {NEEDED[word]}), skipping."
-                )
-                continue
 
             print(
-                f"\n[{word}] originals={len(originals)} existing_extra={already} "
-                f"still_needed={need}"
+                f"\n[{word}] originals={len(originals)} existing_extra={already}"
             )
             if not originals:
                 print(f"[{word}] WARNING: no original train clips found; skipping.")
@@ -354,8 +331,7 @@ def generate_clips(
             meta_by_file = {o["row"].get("file", ""): o for o in originals}
 
             # -----------------------------------------------------------------
-            # Step 1: speed changes (2 variants per original: [0.75,0.9], [1.1,1.25])
-            # Generate for EVERY original clip first, then check the target.
+            # Step 1: generate both speed changes for every original clip.
             # -----------------------------------------------------------------
             stage_name = "step 1 speed"
             stage_t0 = time.monotonic()
@@ -397,20 +373,13 @@ def generate_clips(
                         )
 
             print(
-                f"[{word}] {stage_name} done: total extra now "
-                f"{already + generated_word}/{NEEDED[word]} "
+                f"[{word}] {stage_name} done: "
+                f"{already + generated_word} total extra clips "
                 f"(elapsed {format_elapsed(time.monotonic() - stage_t0)})"
             )
-            if generated_word >= need:
-                print(
-                    f"[{word}] target reached after {stage_name}; "
-                    f"stopping this word. Total time {format_elapsed(time.monotonic() - t_start)}"
-                )
-                continue
 
             # -----------------------------------------------------------------
-            # Step 2: pitch changes (2 variants per original: +[1,2] and -[2,-1])
-            # Generate for EVERY original clip first, then check the target.
+            # Step 2: generate both pitch changes for every original clip.
             # -----------------------------------------------------------------
             stage_name = "step 2 pitch"
             stage_t0 = time.monotonic()
@@ -450,20 +419,14 @@ def generate_clips(
                         )
 
             print(
-                f"[{word}] {stage_name} done: total extra now "
-                f"{already + generated_word}/{NEEDED[word]} "
+                f"[{word}] {stage_name} done: "
+                f"{already + generated_word} total extra clips "
                 f"(elapsed {format_elapsed(time.monotonic() - stage_t0)})"
             )
-            if generated_word >= need:
-                print(
-                    f"[{word}] target reached after {stage_name}; "
-                    f"stopping this word. Total time {format_elapsed(time.monotonic() - t_start)}"
-                )
-                continue
 
             # -----------------------------------------------------------------
             # Step 3: apply pitch changes to every speed-shifted clip
-            # Generate for EVERY speed clip first, then check the target.
+            # Generate both pitch variants for every speed-shifted clip.
             # -----------------------------------------------------------------
             stage_name = "step 3 speed+pitch"
             stage_t0 = time.monotonic()
@@ -517,20 +480,13 @@ def generate_clips(
                         )
 
             print(
-                f"[{word}] {stage_name} done: total extra now "
-                f"{already + generated_word}/{NEEDED[word]} "
+                f"[{word}] {stage_name} done: "
+                f"{already + generated_word} total extra clips "
                 f"(elapsed {format_elapsed(time.monotonic() - stage_t0)})"
             )
-
-            if generated_word >= need:
-                status = "target reached"
-            else:
-                status = (
-                    f"WARNING: only {already + generated_word}/{NEEDED[word]} "
-                    f"clips available after all transformations"
-                )
             print(
-                f"[{word}] finished: {status} (word time "
+                f"[{word}] finished: {already + generated_word} total extra clips "
+                f"({generated_word} generated this run; word time "
                 f"{format_elapsed(time.monotonic() - word_t0)})"
             )
     finally:
