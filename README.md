@@ -5,9 +5,9 @@ and try it in the dashboard.
 
 ## 0. Authors
 - up202006605 - João António Malva 
-- up2023xxxxx - João Quental
-- up2023xxxxx - Rodrigo 
-- up          - Sina
+- up202307755 - João Quental
+- up202303695 - Rodrigo 
+- up202600814 - Sina
 
 ## 1. Prepare Python and download the data
 
