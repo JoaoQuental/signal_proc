@@ -1,115 +1,103 @@
-# FOLDER STRUCTURE
+# Spoken Calculator
 
-Your folder structure should look like this (data gathering phase):
+Follow these steps from the repository root to prepare the data, train a model,
+and try it in the dashboard.
 
-(IMPORTANT: download the `/dataset` folders from the zip file in https://drive.google.com/file/d/165dCoOu_y-YQ7UljqWGvP8zSrAoty64l/view?usp=drive_link)
-(those files aren't in the repo because they are too big)
+## 1. Prepare Python and download the data
 
-```text
-spoken_calc/
-├── README.md
-├── .gitignore
-├── src/
-│   ├── __init__.py
-│   ├── dataset.py
-│   └── preprocessing.py
-├── context/
-│   ├── L1_ Signals[MDSE_Signal_Processing].md
-│   ├── L2_ z_transform[MDSE_Signal_Processing].md
-│   ├── L3_ frequency_response_and_DFT[MDSE_Signal_Processing].md
-│   └── spoken_calculator_project_initial_spec.md
-└── data/
-    ├── **dataset**/
-    │   ├── **train**/
-    │   │   ├── and/
-    │   │   │   ├── common_voice_en_100020.wav
-    │   │   │   ├── common_voice_en_100022.wav
-    │   │   │   ├── common_voice_en_100023.wav
-    │   │   │   ├── common_voice_en_100026.wav
-    │   │   │   └── ...
-    │   │   ├── zero/
-    │   │   │   ├── common_voice_en_12516789.wav
-    │   │   │   ├── common_voice_en_12516867.wav
-    │   │   │   ├── common_voice_en_17265371.wav
-    │   │   │   ├── common_voice_en_17288345.wav
-    │   │   │   └── ...
-    │   │   └── ... (one folder per word)
-    │   ├── **validation**/
-    │   │   ├── and/
-    │   │   │   ├── common_voice_en_100248.wav
-    │   │   │   ├── common_voice_en_100272.wav
-    │   │   │   ├── common_voice_en_100293.wav
-    │   │   │   ├── common_voice_en_100302.wav
-    │   │   │   └── ...
-    │   │   └── ... (one folder per word)
-    │   └── **test**/
-    │       ├── and/
-    │       │   ├── common_voice_en_100035.wav
-    │       │   ├── common_voice_en_100039.wav
-    │       │   ├── common_voice_en_100171.wav
-    │       │   ├── common_voice_en_100263.wav
-    │       │   └── ...
-    │       └── ... (one folder per word)
-    ├── metadata/
-    │   ├── dataset_info.csv
-    │   └── summary.md
-    └── raw/
-        ├── audio.tar.gz
-        ├── extraction_info.md
-        ├── extraction_script.py
-        └── splits.tar.gz
+Create and activate a virtual environment, install dependencies, and run the
+dataset script. It downloads and extracts the train, validation, and test WAVs
+under `data/dataset`, then generates extra training clips. The repository
+includes the required `data/metadata/dataset_info.csv`; an internet connection
+is needed for the download.
+
+**Linux / macOS**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python3 full_dataset_download_script.py
 ```
 
-Each split (**train**, **validation**, **test**) contains one folder per word: `and`, `billion`, `clear`, `divide`, `divided`, `eight`, `eighteen`, `eighty`, `eleven`, `fifteen`, `fifty`, `five`, `forty`, `four`, `fourteen`, `hundred`, `million`, `minus`, `negative`, `nine`, `nineteen`, `ninety`, `one`, `plus`, `point`, `power`, `seven`, `seventeen`, `seventy`, `six`, `sixteen`, `sixty`, `ten`, `the`, `thirteen`, `thirty`, `thousand`, `three`, `times`, `twelve`, `twenty`, `two`, `undo`, and `zero`. Each word folder contains Common Voice `.wav` files.
-
-Reusable helpers live in `src/`: `dataset.py` loads and selects audio clips,
-and `preprocessing.py` prepares them for analysis and training.
-`spoken_calc.ipynb` is the EDA notebook and uses up to 100 training clips per
-Tier 1 word. `spoken_calc_training.ipynb` prepares capped training and
-validation data, then lets you select `random_forest`, `mlp`, or `cnn` with its
-`MODEL_TYPE` setting. Random Forest and MLP use global and four-bin temporal
-MFCC features; the CNN uses log-Mel spectrograms and requires PyTorch. Its
-`MAX_CLIPS_PER_WORD` setting defaults to 500. Change `MODEL_TYPE` and rerun the
-training notebook from the top to compare options. The test split is kept
-separate for final evaluation. Run either notebook from the repository root so
-it can import `src`.
-
-## Live testing dashboard
-
-Install the project dependencies, run the cells in `spoken_calc_training.ipynb`
-through the model-export step, then start the local dashboard from the repository
-root:
+**Windows PowerShell**
 
 ```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+python full_dataset_download_script.py
+```
+
+If you use Windows Command Prompt, activate the environment with
+`.venv\Scripts\activate.bat` instead.
+
+## 2. Select the notebook kernel
+
+Open either notebook in VS Code. Use **Select Kernel** (top right) >
+**Python Environments** > `.venv`. In other Jupyter clients, select the Python
+interpreter inside `.venv` as the notebook kernel.
+
+## 3. Explore data and train a model
+
+Run the notebooks from the repository root, in this order:
+
+1. Run all cells in `spoken_calc.ipynb` for data exploration.
+2. Run all cells in `spoken_calc_training.ipynb` for data preparation and
+   training. The notebook exports the selected model near its end.
+
+The training notebook supports `random_forest`, `mlp`, and `cnn` through
+`MODEL_TYPE`, with `FEATURE_TYPE` controlling the input features. Its defaults
+are `cnn`, `frame_frequency`, and 5,000 clips per word
+(`MAX_CLIPS_PER_WORD`). Random Forest and MLP use fixed-length features; CNN
+supports log-Mel or frame-frequency inputs and requires PyTorch. Change the
+model or feature settings and rerun the notebook from the top to compare
+configurations. The test split is kept separate for final evaluation.
+
+## 4. Try the model in the frontend
+
+After the notebook exports a model, start the Streamlit dashboard from the
+repository root with the virtual environment active:
+
+```bash
 streamlit run app.py
 ```
 
-The notebook saves each model type separately:
-`models/tier1_mfcc_random_forest.joblib`, `models/tier1_mlp.joblib`, or
-`models/tier1_cnn.joblib`. Train each option you want to compare, then choose
-among the available artifacts in the dashboard's **Recognition model** selector.
-The dashboard does not train models at startup. In live testing, upload multiple
-WAVs to chain them in upload order, preview the combined audio, then analyze the
-expression; browser microphone recordings are also supported. The interface
-applies silence-based word segmentation and plays back the full recording and
-each detected word. It also displays input and processed signals, spectra,
-predictions, confidence, the parsed expression/result, and inference latency.
-Segmentation thresholds can be adjusted in the interface.
+Open the local URL printed by Streamlit. Choose an available model in
+**Recognition model**, then upload one or more WAV files or record an utterance
+with the microphone and analyze it. The dashboard supports live testing of a
+complete recording; it does not perform streaming transcription.
 
-The exported artifact records the selected model and its feature settings, so
-inference uses the matching MFCC or log-Mel representation. Re-run the notebook
-through the export step to replace the dashboard model; older MFCC artifacts
-remain loadable.
+## Project structure
 
-The labeled evaluation view uses the validation split by default and reports
-accuracy, macro-F1, per-word recall, support, and a confusion matrix. Keep the
-test split for final evaluation. The evaluation view expects the extracted data
-under `data/dataset` and metadata at `data/metadata/dataset_info.csv`; both paths
-can be changed in the interface.
-
-Run the unit tests from the repository root with:
-
-```powershell
-python -m unittest discover -s tests -v
+```text
+signal_proc/
+├── app.py
+├── full_dataset_download_script.py
+├── requirements.txt
+├── spoken_calc.ipynb
+├── spoken_calc_training.ipynb
+├── context/                         # project reference documents
+├── src/                             # audio, data, feature, and model helpers
+├── data/
+│   ├── dataset/
+│   │   ├── train/<word>/*.wav
+│   │   ├── validation/<word>/*.wav
+│   │   └── test/<word>/*.wav
+│   ├── extra/                       # generated extra training data
+│   ├── metadata/dataset_info.csv
+│   └── raw/                         # source files and archives
+└── models/                          # artifacts exported by the training notebook
 ```
+
+## Project and data notes
+
+- Each split has one folder per spoken-word label, containing Common Voice WAV
+  files. The dataset files are large and are not stored in the repository.
+- Reusable data-loading and preprocessing helpers are in `src/`.
+- The notebook saves model artifacts in `models/`: Random Forest as
+  `tier1_mfcc_random_forest.joblib`, MLP as `tier1_mlp.joblib`, and CNN as
+  `tier1_cnn.joblib`. The dashboard does not train models when it starts.
+- The dashboard's labeled evaluation view uses the validation split by default
+  and reports accuracy, macro-F1, per-word recall, support, and a confusion
+  matrix. Use the test split for final evaluation.

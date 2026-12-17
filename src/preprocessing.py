@@ -6,12 +6,6 @@ from scipy.signal import butter, sosfiltfilt
 
 
 def _center_active_speech(filtered, target_length, sample_rate):
-    """Center the detected active speech span into a fixed-length buffer.
-
-    Short-time frame RMS energy is used to locate the active speech span,
-    which is expanded by a safety margin to avoid clipping soft consonants.
-    If no active frames are detected, the full filtered clip is centered.
-    """
     frame_length = int(0.025 * sample_rate)
     hop_length = int(0.010 * sample_rate)
 

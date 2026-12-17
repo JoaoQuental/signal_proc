@@ -1,15 +1,6 @@
 #!/usr/bin/env python3
-"""Download the project dataset and generate the extra training clips.
 
-Run from any directory with:
-
-    python full_dataset_download_script.py
-
-The Google Drive archive contains the extracted ``dataset`` tree. The metadata
-CSV is already part of the repository, so only WAV files from the three dataset
-splits are copied into ``data/dataset``. Existing files are left untouched,
-which allows an interrupted download/extraction to be resumed.
-"""
+#The Google Drive archive contains the extracted ``dataset`` tree.
 
 import argparse
 import subprocess

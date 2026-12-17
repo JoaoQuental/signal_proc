@@ -32,36 +32,6 @@ def load_clips(
     sample_rate,
     valid_keywords,
 ):
-    """Load up to ``quantity`` clips of one word from one dataset split.
-
-    Parameters
-    ----------
-    keyword : str
-        A word in ``valid_keywords``.
-    split : {"train", "validation", "test"}, default "train"
-        Dataset split recorded in each returned Clip.
-    quantity : int, default 100
-        Maximum number of clips to return. If fewer are available, all are
-        returned and a warning is printed.
-    seed : {"non_random", "random"} or int, default "non_random"
-        ``"non_random"`` selects deterministically, ordering rows by
-        ``rel_path`` before round-robin selection. ``"random"`` shuffles with
-        fresh system entropy; an integer gives a repeatable random selection.
-    csv_path, data_dir, sample_rate, valid_keywords
-        Dataset and keyword configuration supplied by the notebook.
-
-    Returns
-    -------
-    list of Clip
-        Each Clip contains the normalized raw audio signal and its keyword,
-        relative path, speaker, gender, duration, and split.
-
-    Selection
-    ---------
-    Only rows matching the keyword, split, and ``is_valid`` flag are used.
-    Clips are selected round-robin across speakers. Missing speaker IDs are
-    grouped together as ``"unknown"``.
-    """
     if keyword not in valid_keywords:
         raise ValueError(
             f"Unknown keyword {keyword!r}; expected one of {valid_keywords}."

@@ -130,18 +130,6 @@ def mfcc_summary(
         summary = np.concatenate((summary, temporal_summary))
     return summary.astype(np.float32, copy=False)
 
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-# added:
-
 def _validate_new_feature_signal(signal):
     """Return mono audio as float64, validating it for the new feature APIs."""
     try:
@@ -251,24 +239,6 @@ def time_domain_features(
     hop_length=160,
     n_segments=4,
 ):
-    """Extract basic, short-time, and equal-segment features from mono audio.
-
-    The returned ``float32`` vector is ordered as: active duration in seconds
-    (first-to-last sample above the threshold, including any intervening gaps;
-    zero when no sample is active), peak absolute amplitude, RMS amplitude,
-    whole-signal zero-crossing rate, then mean/maximum/population-standard-
-    deviation of Hann-windowed short-time energy and the normalized location
-    of its maximum frame. The final values are pairs of mean-square energy and
-    zero-crossing rate for each of ``n_segments`` chronological equal-length
-    segments. Empty segments (possible for very short inputs) contribute
-    ``(0, 0)``.
-
-    ``active_threshold_mode`` is ``"amplitude"`` (compare ``abs(signal)``) or
-    ``"energy"`` (compare squared samples). Threshold comparisons are strict.
-    Frames are centered at hop-spaced positions, with zero padding as needed.
-    Segment energy is mean-square amplitude; all ZCRs are sign transitions per
-    adjacent sample pair. The vector shape is ``(8 + 2 * n_segments,)``.
-    """
     values = _validate_new_feature_signal(signal)
     sample_rate = _validate_new_sample_rate(sample_rate)
     frame_length = _validate_new_positive_integer(frame_length, "frame_length")
@@ -348,24 +318,6 @@ def global_frequency_features(
     eps=1e-10,
     log_min_frequency=1.0,
 ):
-    """Extract global DFT band magnitudes and spectral descriptors.
-
-    The complete signal is windowed before ``rfft``; ``n_fft`` defaults to the
-    signal length and, when provided, may pad but never truncate the signal.
-    The returned ``float32`` vector is ordered as: mean magnitude in each band
-    converted to dB (bands run low-to-high from 0 Hz to Nyquist), spectral
-    centroid in Hz, magnitude-weighted spectral spread in Hz, the first DFT
-    frequency bin at or above 85% cumulative squared-magnitude energy in Hz,
-    then energy ratios for 0–1 kHz, 1–4 kHz, and 4–8 kHz. Ratios use the total
-    energy over the complete spectrum, so energy above 8 kHz remains in the
-    denominator. Out-of-Nyquist portions contribute no energy. The shape is
-    ``(n_bands + 6,)``; silence produces finite zero descriptors and dB-floored
-    band values.
-
-    ``band_spacing`` is ``"linear"`` for equal-width bands or ``"log"`` for
-    logarithmic bands. Log bands begin with a zero-to-``log_min_frequency``
-    band, followed by geometrically spaced positive-frequency edges.
-    """
     values = _validate_new_feature_signal(signal)
     sample_rate = _validate_new_sample_rate(sample_rate)
     n_bands = _validate_new_positive_integer(n_bands, "n_bands")
@@ -444,17 +396,6 @@ def frame_frequency_features(
     eps=1e-10,
     log_min_frequency=1.0,
 ):
-    """Return a time-evolving, windowed DFT band-magnitude representation.
-
-    Frames are centered at hop-spaced positions and zero-padded at the signal
-    boundaries; a signal shorter than ``frame_length`` yields one frame.
-    ``n_fft`` must be at least ``frame_length``. Each row corresponds to one
-    chronological frame, and columns are low-to-high frequency bands spanning
-    0 Hz to Nyquist (equal-width for ``band_spacing="linear"``, logarithmically
-    spaced for ``"log"``). Values are mean magnitudes in each band converted
-    to dB with ``eps`` as the magnitude floor. The ``float32`` output shape is
-    ``(ceil(signal_length / hop_length), n_bands)`` (at least one frame).
-    """
     values = _validate_new_feature_signal(signal)
     sample_rate = _validate_new_sample_rate(sample_rate)
     frame_length = _validate_new_positive_integer(frame_length, "frame_length")
@@ -497,13 +438,6 @@ def combined_time_frequency_features(
     eps=1e-10,
     log_min_frequency=1.0,
 ):
-    """Concatenate all time-domain and global-frequency features.
-
-    The result is ordered as the complete ``time_domain_features`` vector
-    followed by the complete ``global_frequency_features`` vector. Frame-based
-    frequency features are intentionally excluded. The ``float32`` output has
-    shape ``(8 + 2 * n_segments + n_bands + 6,)``.
-    """
     time_features = time_domain_features(
         signal,
         sample_rate=sample_rate,
