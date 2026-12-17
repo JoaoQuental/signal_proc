@@ -3,6 +3,12 @@
 Follow these steps from the repository root to prepare the data, train a model,
 and try it in the dashboard.
 
+## 0. Authors
+- up202006605 - João António Malva 
+- up2023xxxxx - João Quental
+- up2023xxxxx - Rodrigo 
+- up          - Sina
+
 ## 1. Prepare Python and download the data
 
 Create and activate a virtual environment, install dependencies, and run the
@@ -101,3 +107,4 @@ signal_proc/
 - The dashboard's labeled evaluation view uses the validation split by default
   and reports accuracy, macro-F1, per-word recall, support, and a confusion
   matrix. Use the test split for final evaluation.
+
