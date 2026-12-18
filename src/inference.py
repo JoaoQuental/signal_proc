@@ -21,7 +21,7 @@ from .preprocessing import preprocess_clip
 
 
 SAMPLE_RATE = 16000
-DEFAULT_MODEL_PATH = Path("models/tier1_mfcc_random_forest.joblib")
+DEFAULT_MODEL_PATH = Path("models/default_tier1_frame_frequency_cnn.joblib")
 
 _FEATURE_TYPES = {
     "mfcc_summary",
@@ -301,11 +301,15 @@ def _validate_feature_settings(artifact, feature_type):
 
 
 def discover_model_artifacts(directory):
-    """Return available Tier 1 model artifacts in stable path order."""
+    """Return available model artifacts, with protected default models first."""
     directory = Path(directory)
-    return sorted(
-        path for path in directory.glob("tier1_*.joblib") if path.is_file()
-    )
+    paths = [
+        path
+        for pattern in ("default_tier1_*.joblib", "tier1_*.joblib")
+        for path in directory.glob(pattern)
+        if path.is_file()
+    ]
+    return sorted(paths, key=lambda path: (not path.name.startswith("default_"), path.name))
 
 
 def load_model_artifact(path=DEFAULT_MODEL_PATH):

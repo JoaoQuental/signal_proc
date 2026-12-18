@@ -62,9 +62,11 @@ def _plot_spectrum(signal, sample_rate, title):
 
 def _model_label(path):
     labels = {
+        "default_tier1_frame_frequency_cnn": "Default CNN (Frame frequency)",
         "tier1_mfcc_random_forest": "Random Forest (MFCC)",
         "tier1_mlp": "MLP (MFCC)",
-        "tier1_cnn": "CNN (log-Mel)",
+        "tier1_cnn": "CNN (Log-Mel)",
+        "tier1_frame_frequency_cnn": "CNN (Frame frequency)",
     }
     stem = Path(path).stem
     return labels.get(stem, stem.removeprefix("tier1_").replace("_", " ").title())
@@ -343,6 +345,7 @@ selected_model_path = Path(
     st.sidebar.selectbox(
         "Recognition model",
         [str(path) for path in model_paths],
+        index=0,
         format_func=_model_label,
     )
 )

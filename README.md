@@ -103,7 +103,13 @@ signal_proc/
 - Reusable data-loading and preprocessing helpers are in `src/`.
 - The notebook saves model artifacts in `models/`: Random Forest as
   `tier1_mfcc_random_forest.joblib`, MLP as `tier1_mlp.joblib`, and CNN as
-  `tier1_cnn.joblib`. The dashboard does not train models when it starts.
+  `tier1_cnn.joblib` (or `tier1_frame_frequency_cnn.joblib` for frame-frequency
+  features). The dashboard does not train models when it starts.
+- The dashboard lists the protected default model
+  `models/default_tier1_frame_frequency_cnn.joblib` first and selects it by
+  default. Retraining the frame-frequency CNN writes to
+  `models/tier1_frame_frequency_cnn.joblib`, so the default artifact remains
+  available alongside newly trained models.
 - The dashboard's labeled evaluation view uses the validation split by default
   and reports accuracy, macro-F1, per-word recall, support, and a confusion
   matrix. Use the test split for final evaluation.
