@@ -6,8 +6,8 @@ and try it in the dashboard.
 ## 0. Authors
 - up202006605 - João António Malva 
 - up202307755 - João Quental
-- up202303695 - Rodrigo 
-- up202600814 - Sina
+- up202303695 - Rodrigo Soares
+- up202600814 - Sina Mirheydari
 
 ## 1. Prepare Python and download the data
 
